@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>舌尖上的美味 - 发现美食的无限可能</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // Tailwind 配置
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E63946', // 主色调：红色（代表食欲和热情）
+                        secondary: '#F1FAEE', // 辅助色：淡色背景
+                        accent: '#1D3557', // 强调色：深蓝色
+                        neutral: '#A8DADC', // 中性色：淡蓝色
+                        'neutral-dark': '#457B9D', // 深色中性色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .scroll-indicator {
+                height: 3px;
+                background-color: theme('colors.primary');
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 50;
+                width: 0%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-secondary font-sans">
+    <!-- 滚动进度指示器 -->
+    <div id="scrollIndicator" class="scroll-indicator"></div>
+
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full top-0 z-40 transition-all duration-300 bg-white/90 shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-2">
+                <i class="fa fa-cutlery text-2xl text-primary"></i>
+                <span class="text-xl font-bold text-accent">舌尖美味</span>
+            </a>
+            
+            <!-- 桌面导航 -->
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#" class="font-medium text-accent hover:text-primary transition-colors">首页</a>
+                <a href="#recipes" class="font-medium text-accent hover:text-primary transition-colors">食谱</a>
+                <a href="#cuisine" class="font-medium text-accent hover:text-primary transition-colors">美食文化</a>
+                <a href="#tips" class="font-medium text-accent hover:text-primary transition-colors">烹饪技巧</a>
+                <a href="#about" class="font-medium text-accent hover:text-primary transition-colors">关于我们</a>
+            </nav>
+            
+            <!-- 搜索按钮 -->
+            <button class="hidden md:block text-accent hover:text-primary transition-colors" id="searchBtn">
+                <i class="fa fa-search text-xl"></i>
+            </button>
+            
+            <!-- 移动端菜单按钮 -->
+            <button class="md:hidden text-accent hover:text-primary transition-colors" id="menuBtn">
+                <i class="fa fa-bars text-2xl"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white shadow-lg absolute w-full">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-4">
+                <a href="#" class="font-medium text-accent hover:text-primary transition-colors py-2 border-b border-gray-100">首页</a>
+                <a href="#recipes" class="font-medium text-accent hover:text-primary transition-colors py-2 border-b border-gray-100">食谱</a>
+                <a href="#cuisine" class="font-medium text-accent hover:text-primary transition-colors py-2 border-b border-gray-100">美食文化</a>
+                <a href="#tips" class="font-medium text-accent hover:text-primary transition-colors py-2 border-b border-gray-100">烹饪技巧</a>
+                <a href="#about" class="font-medium text-accent hover:text-primary transition-colors py-2">关于我们</a>
+                <div class="relative">
+                    <input type="text" placeholder="搜索食谱..." class="w-full py-2 px-4 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-accent">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 搜索框（默认隐藏） -->
+        <div id="searchBox" class="hidden bg-white py-4 shadow-inner">
+            <div class="container mx-auto px-4">
+                <div class="relative max-w-2xl mx-auto">
+                    <input type="text" placeholder="搜索食谱、食材或烹饪技巧..." class="w-full py-3 px-6 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 text-lg">
+                    <button class="absolute right-4 top-1/2 transform -translate-y-1/2 text-accent">
+                        <i class="fa fa-search text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="relative h-[90vh] min-h-[600px] flex items-center justify-center overflow-hidden pt-16">
+        <div class="absolute inset-0 z-0">
+            <img src="https://picsum.photos/id/42/1920/1080" alt="美食展示" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-accent/60"></div>
+        </div>
+        <div class="container mx-auto px-4 z-10 text-center">
+            <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-bold text-white mb-6 leading-tight text-shadow animate-fade-in">
+                发现美食的<span class="text-primary">无限可能</span>
+            </h1>
+            <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-2xl mx-auto mb-10 text-shadow">
+                探索全球美食食谱，学习专业烹饪技巧，开启您的美食之旅
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#recipes" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-8 rounded-full transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                    浏览食谱
+                </a>
+                <a href="#cuisine" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold py-3 px-8 rounded-full transition-all border border-white/40 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                    了解美食文化
+                </a>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-white animate-bounce">
+            <a href="#featured" class="flex flex-col items-center">
+                <span class="mb-2 text-sm">向下滚动探索更多</span>
+                <i class="fa fa-chevron-down"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 特色分类 -->
+    <section id="featured" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-accent mb-4">热门美食分类</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">探索不同类型的美食，从传统家常菜到国际美食，总有一款适合您的口味</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                <!-- 分类1 -->
+                <div class="relative rounded-xl overflow-hidden group card-hover h-64">
+                    <img src="https://picsum.photos/id/292/600/800" alt="中式料理" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-accent/80 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-4 w-full">
+                        <h3 class="text-white font-bold text-lg mb-1">中式料理</h3>
+                        <p class="text-white/80 text-sm">24 道食谱</p>
+                    </div>
+                </div>
+                
+                <!-- 分类2 -->
+                <div class="relative rounded-xl overflow-hidden group card-hover h-64">
+                    <img src="https://picsum.photos/id/431/600/800" alt="西式料理" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-accent/80 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-4 w-full">
+                        <h3 class="text-white font-bold text-lg mb-1">西式料理</h3>
+                        <p class="text-white/80 text-sm">18 道食谱</p>
+                    </div>
+                </div>
+                
+                <!-- 分类3 -->
+                <div class="relative rounded-xl overflow-hidden group card-hover h-64">
+                    <img src="https://picsum.photos/id/568/600/800" alt="甜点烘焙" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-accent/80 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-4 w-full">
+                        <h3 class="text-white font-bold text-lg mb-1">甜点烘焙</h3>
+                        <p class="text-white/80 text-sm">32 道食谱</p>
+                    </div>
+                </div>
+                
+                <!-- 分类4 -->
+                <div class="relative rounded-xl overflow-hidden group card-hover h-64">
+                    <img src="https://picsum.photos/id/225/600/800" alt="素食主义" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-accent/80 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-4 w-full">
+                        <h3 class="text-white font-bold text-lg mb-1">素食主义</h3>
+                        <p class="text-white/80 text-sm">16 道食谱</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 精选食谱 -->
+    <section id="recipes" class="py-20 bg-secondary">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12">
+                <div>
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-accent mb-4">精选食谱</h2>
+                    <p class="text-gray-600 max-w-2xl">由我们的专业厨师精心设计的食谱，简单易学，美味可口</p>
+                </div>
+                <a href="#" class="mt-4 md:mt-0 text-primary hover:text-primary/80 font-medium flex items-center transition-colors">
+                    查看全部食谱 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 食谱1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md card-hover">
+                    <div class="relative h-56">
+                        <img src="https://picsum.photos/id/488/600/400" alt="香煎三文鱼配蔬菜" class="w-full h-full object-cover">
+                        <div class="absolute top-4 right-4 bg-primary text-white text-sm font-semibold px-3 py-1 rounded-full">
+                            30分钟
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-3">
+                            <span class="bg-neutral/30 text-neutral-dark text-xs font-medium px-2.5 py-0.5 rounded mr-2">
+                                西式料理
+                            </span>
+                            <div class="flex items-center text-amber-400 text-sm">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star-half-o"></i>
+                                <span class="text-gray-500 ml-1">(128)</span>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-accent mb-2">香煎三文鱼配蔬菜</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-2">完美煎制的三文鱼配以新鲜时蔬，健康又美味，是晚餐的理想选择。</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <img src="https://picsum.photos/id/64/100/100" alt="厨师头像" class="w-8 h-8 rounded-full object-cover">
+                                <span class="ml-2 text-sm text-gray-600">李厨师</span>
+                            </div>
+                            <button class="text-primary hover:text-primary/80 transition-colors">
+                                <i class="fa fa-bookmark-o text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 食谱2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md card-hover">
+                    <div class="relative h-56">
+                        <img src="https://picsum.photos/id/292/600/400" alt="宫保鸡丁" class="w-full h-full object-cover">
+                        <div class="absolute top-4 right-4 bg-primary text-white text-sm font-semibold px-3 py-1 rounded-full">
+                            45分钟
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-3">
+                            <span class="bg-neutral/30 text-neutral-dark text-xs font-medium px-2.5 py-0.5 rounded mr-2">
+                                中式料理
+                            </span>
+                            <div class="flex items-center text-amber-400 text-sm">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <span class="text-gray-500 ml-1">(215)</span>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-accent mb-2">宫保鸡丁</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-2">经典川菜，鸡肉鲜嫩，花生酥脆，配以辣椒和花椒，麻辣鲜香。</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <img src="https://picsum.photos/id/65/100/100" alt="厨师头像" class="w-8 h-8 rounded-full object-cover">
+                                <span class="ml-2 text-sm text-gray-600">王大厨</span>
+                            </div>
+                            <button class="text-primary hover:text-primary/80 transition-colors">
+                                <i class="fa fa-bookmark text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 食谱3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md card-hover">
+                    <div class="relative h-56">
+                        <img src="https://picsum.photos/id/835/600/400" alt="草莓芝士蛋糕" class="w-full h-full object-cover">
+                        <div class="absolute top-4 right-4 bg-primary text-white text-sm font-semibold px-3 py-1 rounded-full">
+                            90分钟
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-3">
+                            <span class="bg-neutral/30 text-neutral-dark text-xs font-medium px-2.5 py-0.5 rounded mr-2">
+                                甜点烘焙
+                            </span>
+                            <div class="flex items-center text-amber-400 text-sm">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star-o"></i>
+                                <span class="text-gray-500 ml-1">(156)</span>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-accent mb-2">草莓芝士蛋糕</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-2">绵密的芝士蛋糕搭配新鲜草莓，酸甜可口，是餐后甜点的绝佳选择。</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <img src="https://picsum.photos/id/62/100/100" alt="厨师头像" class="w-8 h-8 rounded-full object-cover">
+                                <span class="ml-2 text-sm text-gray-600">张甜点师</span>
+                            </div>
+                            <button class="text-primary hover:text-primary/80 transition-colors">
+                                <i class="fa fa-bookmark-o text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 美食文化 -->
+    <section id="cuisine" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-accent mb-4">世界美食文化</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">探索不同国家和地区的饮食文化，了解美食背后的故事和传统</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="order-2 lg:order-1">
+                    <span class="text-primary font-semibold">美食文化</span>
+                    <h3 class="text-2xl md:text-3xl font-bold text-accent mt-2 mb-6">亚洲美食的多样性与独特性</h3>
+                    <p class="text-gray-600 mb-4">亚洲是世界上美食文化最丰富多样的地区之一，从中国的八大菜系到日本的怀石料理，从泰国的辛辣美食到印度的咖喱文化，每一种美食都反映了当地的历史、地理和生活方式。</p>
+                    <p class="text-gray-600 mb-6">亚洲美食注重食材的新鲜和原味，强调色香味俱全，同时也注重食物的养生功效。许多亚洲菜肴的烹饪方法已经传承了数千年，成为了文化遗产的一部分。</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <div class="flex items-start">
+                            <div class="bg-primary/10 p-3 rounded-lg mr-4">
+                                <i class="fa fa-cutlery text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-accent mb-1">多样的烹饪技巧</h4>
+                                <p class="text-gray-600 text-sm">炒、炸、蒸、煮、烤等多种烹饪方式</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-primary/10 p-3 rounded-lg mr-4">
+                                <i class="fa fa-leaf text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-accent mb-1">丰富的食材</h4>
+                                <p class="text-gray-600 text-sm">利用当地特色食材创造独特风味</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-primary/10 p-3 rounded-lg mr-4">
+                                <i class="fa fa-users text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-accent mb-1">社交与团聚</h4>
+                                <p class="text-gray-600 text-sm">美食是家庭和社交活动的核心</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-primary/10 p-3 rounded-lg mr-4">
+                                <i class="fa fa-history text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-accent mb-1">历史传承</h4>
+                                <p class="text-gray-600 text-sm">许多 recipes 传承数百年</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="#" class="inline-flex items-center font-semibold text-primary hover:text-primary/80 transition-colors">
+                        了解更多亚洲美食文化 <i class="fa fa-long-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <div class="order-1 lg:order-2 grid grid-cols-2 gap-4">
+                    <div class="space-y-4">
+                        <img src="https://picsum.photos/id/225/600/800" alt="亚洲美食展示" class="rounded-lg shadow-md w-full h-64 object-cover">
+                        <img src="https://picsum.photos/id/431/600/400" alt="亚洲美食展示" class="rounded-lg shadow-md w-full h-40 object-cover">
+                    </div>
+                    <div class="space-y-4 pt-8">
+                        <img src="https://picsum.photos/id/488/600/400" alt="亚洲美食展示" class="rounded-lg shadow-md w-full h-40 object-cover">
+                        <img src="https://picsum.photos/id/292/600/800" alt="亚洲美食展示" class="rounded-lg shadow-md w-full h-64 object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 烹饪技巧 -->
+    <section id="tips" class="py-20 bg-accent text-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-4">专业烹饪技巧</h2>
+                <p class="text-white/80 max-w-2xl mx-auto">学习专业厨师的秘诀，提升您的烹饪技能，让家常菜也能拥有餐厅级口感</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 技巧1 -->
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 card-hover">
+                    <div class="w-14 h-14 bg-primary/90 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-fire text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">掌握火候控制</h3>
+                    <p class="text-white/80 mb-4">不同的食材需要不同的火候，学会控制火候是烹饪的基础。高温快炒能保持食材的鲜嫩，低温慢炖能让味道更加浓郁。</p>
+                    <a href="#" class="text-white hover:text-primary transition-colors font-medium inline-flex items-center">
+                        查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 技巧2 -->
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 card-hover">
+                    <div class="w-14 h-14 bg-primary/90 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-balance-scale text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">精准调味比例</h3>
+                    <p class="text-white/80 mb-4">调味是美食的灵魂，掌握盐、糖、酸、辣的平衡比例，能让菜肴味道更加丰富。记住"少放多次"的原则，避免调味过重。</p>
+                    <a href="#" class="text-white hover:text-primary transition-colors font-medium inline-flex items-center">
+                        查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 技巧3 -->
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 card-hover">
+                    <div class="w-14 h-14 bg-primary/90 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-lemon-o text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">食材新鲜处理</h3>
+                    <p class="text-white/80 mb-4">新鲜的食材是美味的基础，学会正确储存和处理食材，能最大程度保留其营养和风味。不同食材有不同的处理技巧。</p>
+                    <a href="#" class="text-white hover:text-primary transition-colors font-medium inline-flex items-center">
+                        查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 视频教程 -->
+            <div class="mt-20">
+                <h3 class="text-2xl font-bold text-center mb-10">烹饪视频教程</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 视频1 -->
+                    <div class="relative rounded-xl overflow-hidden group card-hover aspect-video">
+                        <img src="https://picsum.photos/id/429/600/400" alt="刀工技巧教程" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-accent/40 group-hover:bg-accent/60 transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                                <i class="fa fa-play text-white text-xl ml-1"></i>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-accent to-transparent">
+                            <h4 class="font-bold text-white">刀工基础技巧</h4>
+                            <p class="text-white/80 text-sm">10:25</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 视频2 -->
+                    <div class="relative rounded-xl overflow-hidden group card-hover aspect-video">
+                        <img src="https://picsum.photos/id/365/600/400" alt="调味技巧教程" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-accent/40 group-hover:bg-accent/60 transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                                <i class="fa fa-play text-white text-xl ml-1"></i>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-accent to-transparent">
+                            <h4 class="font-bold text-white">调味的艺术</h4>
+                            <p class="text-white/80 text-sm">15:40</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 视频3 -->
+                    <div class="relative rounded-xl overflow-hidden group card-hover aspect-video">
+                        <img src="https://picsum.photos/id/225/600/400" alt="火候控制教程" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-accent/40 group-hover:bg-accent/60 transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                                <i class="fa fa-play text-white text-xl ml-1"></i>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-accent to-transparent">
+                            <h4 class="font-bold text-white">火候控制秘诀</h4>
+                            <p class="text-white/80 text-sm">12:15</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 视频4 -->
+                    <div class="relative rounded-xl overflow-hidden group card-hover aspect-video">
+                        <img src="https://picsum.photos/id/488/600/400" alt="食材搭配教程" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-accent/40 group-hover:bg-accent/60 transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                                <i class="fa fa-play text-white text-xl ml-1"></i>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-accent to-transparent">
+                            <h4 class="font-bold text-white">食材搭配原则</h4>
+                            <p class="text-white/80 text-sm">18:30</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 订阅区域 -->
+    <section class="py-20 bg-neutral">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-accent mb-4">订阅我们的美食周刊</h2>
+                <p class="text-gray-600 mb-8 max-w-2xl mx-auto">每周获取精选食谱、烹饪技巧和美食文化知识，让您的餐桌更加丰富多彩</p>
+                
+                <form class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto mb-8">
+                    <input type="email" placeholder="请输入您的邮箱地址" class="flex-1 px-5 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 shadow-sm">
+                    <button type="submit" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-8 rounded-full transition-all shadow-md hover:shadow-lg whitespace-nowrap">
+                        立即订阅
+                    </button>
+                </form>
+                
+                <p class="text-gray-500 text-sm">我们尊重您的隐私，不会向第三方分享您的信息</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <img src="https://picsum.photos/id/42/800/600" alt="我们的团队" class="rounded-xl shadow-lg w-full h-auto">
+                </div>
+                
+                <div>
+                    <span class="text-primary font-semibold">关于我们</span>
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-accent mt-2 mb-6">热爱美食，分享快乐</h2>
+                    <p class="text-gray-600 mb-6">我们是一群热爱美食的专业人士，包括厨师、美食评论家、营养师和美食摄影师。我们的使命是分享美食知识，传播烹饪技巧，让更多人享受烹饪的乐趣，品尝美味的食物。</p>
+                    
+                    <div class="grid grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-accent mb-3">我们的愿景</h3>
+                            <p class="text-gray-600">成为最受欢迎的美食分享平台，连接美食爱好者，传播美食文化。</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-accent mb-3">我们的使命</h3>
+                            <p class="text-gray-600">通过分享优质内容，让每个人都能轻松做出美味佳肴。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#" class="bg-accent hover:bg-accent/90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="bg-accent hover:bg-accent/90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fa fa-wechat"></i>
+                        </a>
+                        <a href="#" class="bg-accent hover:bg-accent/90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="bg-accent hover:bg-accent/90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fa fa-youtube-play"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-accent text-white pt-16 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fa fa-cutlery text-2xl text-primary"></i>
+                        <span class="text-xl font-bold">舌尖美味</span>
+                    </div>
+                    <p class="text-white/80 mb-6">探索美食世界，分享烹饪乐趣，让每一餐都充满惊喜。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-white/80 hover:text-primary transition-colors">
+                            <i class="fa fa-weibo text-lg"></i>
+                        </a>
+                        <a href="#" class="text-white/80 hover:text-primary transition-colors">
+                            <i class="fa fa-wechat text-lg"></i>
+                        </a>
+                        <a href="#" class="text-white/80 hover:text-primary transition-colors">
+                            <i class="fa fa-instagram text-lg"></i>
+                        </a>
+                        <a href="#" class="text-white/80 hover:text-primary transition-colors">
+                            <i class="fa fa-youtube-play text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-6">快速链接</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-white/80 hover:text-primary transition-colors">首页</a></li>
+                        <li><a href="#recipes" class="text-white/80 hover:text-primary transition-colors">食谱大全</a></li>
+                        <li><a href="#cuisine" class="text-white/80 hover:text-primary transition-colors">美食文化</a></li>
+                        <li><a href="#tips" class="text-white/80 hover:text-primary transition-colors">烹饪技巧</a></li>
+                        <li><a href="#about" class="text-white/80 hover:text-primary transition-colors">关于我们</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-6">食谱分类</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-white/80 hover:text-primary transition-colors">中式料理</a></li>
+                        <li><a href="#" class="text-white/80 hover:text-primary transition-colors">西式料理</a></li>
+                        <li><a href="#" class="text-white/80 hover:text-primary transition-colors">日韩料理</a></li>
+                        <li><a href="#" class="text-white/80 hover:text-primary transition-colors">甜点烘焙</a></li>
+                        <li><a href="#" class="text-white/80 hover:text-primary transition-colors">素食主义</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-6"></h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker text-primary mt-1 mr-3"></i>
+                            <span class="text-white/80"></span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-phone text-primary mr-3"></i>
+                            <span class="text-white/80"></span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope text-primary mr-3"></i>
+                            <span class="text-white/80"></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/10 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-white/60 text-sm mb-4 md:mb-0"></p>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-white/60 hover:text-primary text-sm transition-colors">隐私政策</a>
+                        <a href="#" class="text-white/60 hover:text-primary text-sm transition-colors">使用条款</a>
+                        <a href="#" class="text-white/60 hover:text-primary text-sm transition-colors">Cookie政策</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="backToTop" class="fixed bottom-8 right-8 bg-primary hover:bg-primary/90 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transform transition-all duration-300 opacity-0 invisible">
+        <i class="fa fa-chevron-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        const backToTopBtn = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', function() {
+            // 导航栏效果
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2', 'shadow-lg');
+                navbar.classList.remove('py-3', 'shadow-md');
+            } else {
+                navbar.classList.add('py-3', 'shadow-md');
+                navbar.classList.remove('py-2', 'shadow-lg');
+            }
+            
+            // 滚动指示器
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollIndicator.style.width = scrolled + "%";
+            
+            // 返回顶部按钮
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.remove('opacity-0', 'invisible');
+                backToTopBtn.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopBtn.classList.add('opacity-0', 'invisible');
+                backToTopBtn.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        // 返回顶部功能
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 移动端菜单
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        menuBtn.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+            // 切换图标
+            const icon = menuBtn.querySelector('i');
+            if (icon.classList.contains('fa-bars')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+        
+        // 搜索框
+        const searchBtn = document.getElementById('searchBtn');
+        const searchBox = document.getElementById('searchBox');
+        
+        if (searchBtn) {
+            searchBtn.addEventListener('click', function() {
+                searchBox.classList.toggle('hidden');
+            });
+        }
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    // 关闭移动菜单（如果打开）
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                        const icon = menuBtn.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                    
+                    // 平滑滚动到目标位置
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 图片加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('img');
+            
+            images.forEach(img => {
+                img.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                
+                img.onload = function() {
+                    img.classList.remove('opacity-0');
+                    img.classList.add('opacity-100');
+                };
+                
+                // 如果图片已经缓存
+                if (img.complete) {
+                    img.classList.remove('opacity-0');
+                    img.classList.add('opacity-100');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
